@@ -1,6 +1,6 @@
 # Software
 
-**Status:** Planlegging — teknologistakk og programvaregrensesnitt er ikke valgt.
+**Status:** Farkostens samlede teknologistakk og programvaregrensesnitt er under planlegging. En separat numerisk sonar-simulator er implementert som utviklingsverktøy.
 
 ## Formål
 
@@ -34,7 +34,13 @@ En [kandidatarkitektur for vision](Vision) beskriver første planlagte oppsett m
 
 Dokumentasjonen er delt i [kandidatarkitektur](https://github.com/Sub-Horizon-NTNU/AUV/tree/main/vision/kandidatarkitektur) og [research](https://github.com/Sub-Horizon-NTNU/AUV/tree/main/vision/research). Research omfatter tidligere forslag, alternativer, kilder og testgrunnlag.
 
-### Implementasjon
+### Sonar-simulering
+
+[Sonar-simulering](Sonar-simulering) beskriver steg 1 av en C++17-simulator for Ping360 i et rektangulært basseng. Den beregner et avgrenset sett direkte ekko og multipath-ekko, med full lydvei og avstandsprofil. Numeriske tester er gjennomført; bassengkalibrering og sammenligning med ekte sonaropptak gjenstår.
+
+[Koden](https://github.com/Sub-Horizon-NTNU/AUV/tree/sonar/sonar%20simulering) ligger på branchen `sonar` i mappen `sonar simulering`, etter særskilt valgt plassering. Raylib-visualisering, konfigurasjonspanel og syntetiske IMU-/DVL-data er videre steg og er ikke implementert.
+
+### Øvrig implementasjon
 
 Kode og konfigurasjon legges i [software/](https://github.com/Sub-Horizon-NTNU/AUV/tree/main/software). Opprett egne sider for moduler når dere har innhold, og bruk [sidemalen](Slik-dokumenterer-vi).
 

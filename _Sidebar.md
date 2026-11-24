@@ -7,6 +7,7 @@
 - [Hardware](Hardware)
 - [Software](Software)
   - [Vision](Vision)
+  - [Sonar-simulering](Sonar-simulering)
 - [Testing](Testing)
 - [Beslutninger](Beslutninger)
 - [Slik dokumenterer vi](Slik-dokumenterer-vi)
