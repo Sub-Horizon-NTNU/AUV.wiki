@@ -89,9 +89,20 @@ Gjentatt Setup, bevaring av ikke-administrerte editorfiler, rent oppsett/bygg, 3
 
 [Implementasjonscommit `4acdeef`](https://github.com/Sub-Horizon-NTNU/AUV/commit/4acdeeffcec3a9f4ffff08f72faad00c177fa874) bestod 4 av 4 CTest med visualiseringen aktivert og 3 av 3 i et nytt bygg uten visualisering, på samme Windows-verktøyoppsett. Modelltestene dekker blant annet pulsmarkør, transformert tilsynelatende plassering, mellomlagring av ping, ugyldige utkast, vinkelomslag og tomme ekkolister. Bygg-, formatterings- og PowerShell-parsekontroller bestod. En åttebilders OpenGL-kjøring ble gjennomført og skjermbildet visuelt kontrollert; det interaktive vinduet ble også åpnet og observert. Automatiserte tester av mus/tastatur er ikke utført. Beregningskjernen er uendret; dette etablerer ikke fysisk nøyaktighet i et basseng.
 
+## Sonarbilde, scattering og grov bølgefront
+
+Visningen sammenligner nå raytracing med et simulert 400-vinklers sonarbilde. Bildet og profilen bruker samme referanse over hele skannet. Kanalene All, Direct, Multipath og Particles kan sammenlignes; klikk velger nærmeste kvalifiserte modellerte ekko. Gain og span endrer bare visningen.
+
+Panelet Scattering gir valg mellom den opprinnelige modellen og en ruhetsavhengig tilnærming. Glatte flater gir primært speilende retur nær rett innfall; ruhet gir et forenklet diffust bidrag. API-standardene beholder legacy uten partikler, mens eksempelkonfigurasjonen bruker 0,15 mm RMS ruhet og 1024 punktspredere. Partiklene er repeterbare, enkeltspredende representasjoner av partikler/bobler, ikke en kalibrert vannmodell. Det koherente energileddet bygger på kvadratet av en tilnærmet amplitudefaktor; mottakerloben og diffus retur er heuristikker. Gyldighetsbegrensninger og ligninger er beskrevet i README.
+
+Wavefront viser en grov geometrisk front i et 36 × 7 strålenett. Fronten følger utgående segmenter med avstand c*t og en egen enveis klokke, langsomt avspilt. Dette er ikke et trykkfelt og inkluderer ikke interferens, brytning, diffus forgrening eller partikkelspredte fronter. Den stopper ved siste beholdte kontakt; manglende videre tegning betyr ikke fysisk absorpsjon.
+
+Implementasjonscommit [cac4c46](https://github.com/Sub-Horizon-NTNU/AUV/commit/cac4c46eaeb3673eb2e3ae03cdbe82ae06a90545) bestod 5/5 tester med visualisering og 3/3 uten. Uavhengig review og CSV-kontroll omfattet 51 799 ekko, derav 955 volumbidrag, og 240 000 bin. Skjermbilder av begge moduser ble kontrollert. Dette er numerisk programvareverifikasjon, ikke bassengvalidering. CSV har nye typefelt og en separat volume_intensity-kanal; detaljer finnes i README.
+
+Faglig grunnlag: [Hansen, UiO 2021, side 3–4](https://www.uio.no/studier/emner/matnat/ifi/IN3015/h24/curriculum/sonar_introduction_2021_compressed.pdf) og [Delft, avsnitt 4.2.3](https://ocw.tudelft.nl/wp-content/uploads/Reader_chapter_4_01.pdf).
 ## Begrensninger og videre steg
 
-Modellen omfatter bare tilbakeførte tilbakespredningsveier. Den dekker ikke alle asymmetriske multipath-veier eller rent speilende lukkede returveier. Interferens, diffraksjon, sidelober, detaljert overflateruhet og elektronikk er utelatt. Det beregnes ikke et frekvensavhengig bølgefelt ved 750 kHz.
+Flateekko bruker tilbakeførte lydveier; valgfrie partikkelbidrag bruker rette tur-retur-veier. Den dekker ikke alle asymmetriske multipath-veier eller rent speilende lukkede returveier. Interferens, diffraksjon, sidelober, detaljert overflateruhet og elektronikk er utelatt. Det beregnes ikke et frekvensavhengig bølgefelt ved 750 kHz.
 
 Ekko som ankommer før 0,75 meter beholdes som geometridata, men undertrykkes i profilen. Dette gjelder også om pulshalen ville passert grensen. Pulsbidrag utenfor maksimal rekkevidde klippes. Skanningen inkluderer ikke bevegelse eller opptakstidsstempler.
 
