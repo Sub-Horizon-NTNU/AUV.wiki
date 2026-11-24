@@ -4,7 +4,7 @@
 
 ## Formål og omfang
 
-Simulatoren skal gjøre det mulig å undersøke lydveier, returtid og multipath for Ping360 i et basseng. Første steg er en separat C++17-beregningskjerne med et kommandolinjeprogram, bygget med CMake og tilrettelagt for CLion.
+Simulatoren skal gjøre det mulig å undersøke lydveier, returtid og multipath for Ping360 i et basseng. Første steg er en separat C++17-beregningskjerne med et kommandolinjeprogram, bygget med CMake. Et eget VS Code-arbeidsområde gir oppgaver for bygging, kjøring, testing og debugging; manuell CMake-/CLion-bruk er også dokumentert.
 
 [Kode og eksempelkonfigurasjon](https://github.com/Sub-Horizon-NTNU/AUV/tree/sonar/sonar%20simulering) ligger i mappen `sonar simulering`, etter uttrykkelig valgt plassering. [README med oppsett, kommandoer og beregninger](https://github.com/Sub-Horizon-NTNU/AUV/blob/sonar/sonar%20simulering/README.md) er inngangen til bruk av programmet.
 
@@ -37,6 +37,20 @@ Programmet beregner ett ping eller alle 400 motorvinkler ved samme posisjon. CSV
 
 Lydveier kan også hentes direkte fra C++-API-et uten filskriving. Dette er grunnlaget for den planlagte visualiseringen. Eksporten nekter å overskrive eksisterende resultatfiler; en ny kjøring bruker en ny resultatmappe. Skrivingen er ikke atomisk for hele filsettet, så I/O-feil kan etterlate ufullstendige filer.
 
+## Oppsett i VS Code på Windows
+
+[Sonar.code-workspace](https://github.com/Sub-Horizon-NTNU/AUV/blob/sonar/Sonar.code-workspace) åpner simulatorprosjektet. Microsoft C/C++ og CMake Tools er anbefalte utvidelser og er installert på det kontrollerte oppsettet. Et nytt utsjekk klargjøres fra roten av kode-repoet med:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\sonar simulering\scripts\dev.ps1' -Action Setup
+```
+
+[Oppsettskriptet](https://github.com/Sub-Horizon-NTNU/AUV/blob/sonar/sonar%20simulering/scripts/dev.ps1) finner eksisterende GCC, CMake, Ninja, CTest og GDB via `PATH` eller en installert CLion-verktøypakke. Det laster ikke ned verktøy. Manglende verktøy må installeres før Setup kjøres igjen. Personlige verktøystier skrives i lokale, Git-ignorerte editorfiler. Eksisterende filer som ikke eies av skriptet, bevares og stopper oppsettet.
+
+Ctrl+Shift+B bygger prosjektet. «Tasks: Run Task» gir blant annet `Sonar: Run`, `Sonar: Scan` og `Sonar: Test`. Kjøring og skanning lager nye resultatmapper automatisk. F5 er konfigurert som `Sonar: Debug simulator`, med bygging før start. Tidligere `output/debug-current` flyttes til en unik mappe under `output/debug-history`; resultatene slettes ikke. Nye debugresultater skrives i `output/debug-current`. Byggemappen er `build-vscode`, atskilt fra det opprinnelige manuelle bygget.
+
+README beskriver oppgavene, terminalkommandoer, regenerering av lokale editorfiler og håndtering av eksisterende konfigurasjon. Arbeidsområdet må være betrodd for å kjøre prosjektoppgaver; eventuell Workspace Trust-bekreftelse forutsetter tillit til prosjektet.
+
 ## Numerisk kontroll 2026-11-24
 
 Kontrollen gjelder [implementasjonscommit `9c5c44c`](https://github.com/Sub-Horizon-NTNU/AUV/commit/9c5c44c95c9501bacfbb26b6d166e85afc3627a7), Windows og CLion 2024.3.2 med medfølgende GCC 13.1.0, CMake 3.30.5 og Ninja, i Debug-oppsett.
@@ -48,6 +62,12 @@ Kontrollen gjelder [implementasjonscommit `9c5c44c`](https://github.com/Sub-Hori
 - Gjenbruk av resultatmappe ble avvist uten endring av eksisterende ekkofil.
 
 Dette dokumenterer programvare og numeriske sammenhenger innenfor modellen. Det dokumenterer ikke fysisk nøyaktighet i et basseng eller funksjon på AUV-en. Gjentakbare kommandoer finnes i README.
+
+## Kontroll av VS Code-oppsett 2026-11-24
+
+Kontrollen gjelder [miljøcommit `9dc0c89`](https://github.com/Sub-Horizon-NTNU/AUV/commit/9dc0c892128ecb0a7d8b2770f777038f70f34802) på Windows PowerShell 5.1, med VS Code 1.147.0, C/C++ 1.35.6 og CMake Tools 1.25.10. Eksisterende GCC 13.1.0, CMake 3.30.5, Ninja og GDB 15.2 fra CLion-verktøypakken ble brukt; ingen manglende komponenter måtte lastes ned.
+
+Gjentatt Setup, bevaring av ikke-administrerte editorfiler, rent oppsett/bygg, 3 av 3 CTest, nye resultatmapper ved gjentatt kjøring, 400-vinklers skanning og arkivering av debugresultater ble kontrollert. GDB fra kommandolinjen stoppet ved `main.cpp` og avsluttet programmet normalt. Det betrodde arbeidsområdet med C++-/CMake-visninger ble observert i VS Code; GUI-snarveier og F5 ble ikke prøvd gjennom hele forløpet. C++-beregningene og CMake-filene er uendret, og den tidligere numeriske kontrollen beholder sitt opprinnelige omfang.
 
 ## Begrensninger og videre steg
 
