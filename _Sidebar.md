@@ -6,6 +6,7 @@
 - [Systemoversikt](Systemoversikt)
 - [Hardware](Hardware)
 - [Software](Software)
+  - [Vision](Vision)
 - [Testing](Testing)
 - [Beslutninger](Beslutninger)
 - [Slik dokumenterer vi](Slik-dokumenterer-vi)
