@@ -1,6 +1,6 @@
 # Sonar-simulering
 
-**Status:** Steg 1 er implementert på branchen `sonar` og numerisk kontrollert. Modellen er ikke kalibrert eller validert med sonaropptak fra basseng.
+**Status:** Steg 1 med numerisk simulator og steg 2 med en enkel raylib-visualisering er implementert på branchen `sonar`. Modellen er ikke kalibrert eller validert med sonaropptak fra basseng.
 
 ## Formål og omfang
 
@@ -35,7 +35,7 @@ Programmet beregner ett ping eller alle 400 motorvinkler ved samme posisjon. CSV
 | `paths.csv` | Hele tur/retur-veien som ordnede 3D-punkter med flatenavn. Kobles til ekko med `ping_id` og `echo_id`. |
 | `profiles.csv` | Avstandsprofil med separate direkte- og multipath-bidrag og summen av disse. |
 
-Lydveier kan også hentes direkte fra C++-API-et uten filskriving. Dette er grunnlaget for den planlagte visualiseringen. Eksporten nekter å overskrive eksisterende resultatfiler; en ny kjøring bruker en ny resultatmappe. Skrivingen er ikke atomisk for hele filsettet, så I/O-feil kan etterlate ufullstendige filer.
+Lydveier kan også hentes direkte fra C++-API-et uten filskriving. Visualiseringen bruker disse dataene. Eksporten nekter å overskrive eksisterende resultatfiler; en ny kjøring bruker en ny resultatmappe. Skrivingen er ikke atomisk for hele filsettet, så I/O-feil kan etterlate ufullstendige filer.
 
 ## Oppsett i VS Code på Windows
 
@@ -50,6 +50,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\sonar simulering\scri
 Ctrl+Shift+B bygger prosjektet. «Tasks: Run Task» gir blant annet `Sonar: Run`, `Sonar: Scan` og `Sonar: Test`. Kjøring og skanning lager nye resultatmapper automatisk. F5 er konfigurert som `Sonar: Debug simulator`, med bygging før start. Tidligere `output/debug-current` flyttes til en unik mappe under `output/debug-history`; resultatene slettes ikke. Nye debugresultater skrives i `output/debug-current`. Byggemappen er `build-vscode`, atskilt fra det opprinnelige manuelle bygget.
 
 README beskriver oppgavene, terminalkommandoer, regenerering av lokale editorfiler og håndtering av eksisterende konfigurasjon. Arbeidsområdet må være betrodd for å kjøre prosjektoppgaver; eventuell Workspace Trust-bekreftelse forutsetter tillit til prosjektet.
+
+## Raylib-visualisering, steg 2
+
+VS Code-oppgaven **Tasks: Run Task → Sonar: Visualize** bygger og åpner visualiseringen. Fra repo-roten er tilsvarende kommando:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\sonar simulering\scripts\dev.ps1' -Action View
+```
+
+Første bygg trenger Git og nettverkstilgang for å hente offisiell raylib 6.2, låst til commit `02566453880e06bec97f5b8160fa6fe1e98397ca`. Kilden lagres i den ignorerte byggemappen; ingen global raylib-installasjon utføres. Visualiseringen trenger C-kompilator og OpenGL 3.3. Det vanlige kommandolinjebygget har `SONAR_BUILD_VIEWER=OFF`, henter ikke raylib og trenger ikke C-kompilator. `View` slår visualiseringen på; andre byggehandlinger i hjelpeskriptet slår den av.
+
+Programmet viser ett ping med 3D-, topp- og sidevisning. Venstre/høyre piltast endrer hodevinkel, opp/ned velger ekko, og mellomrom pauser avspillingen. Knapper og en glidebryter gir avspilling på nytt og manuell fremdrift. Inspektøren viser lydvei, vist avstand (`lydvei / 2`), returtid i millisekunder og kontaktflater. Klikk i profilen velger nærmeste modellerte ankomst etter avstand; dette identifiserer ikke et ekko i måledata.
+
+Cyan viser direkte profilbidrag og sonar/utgående puls, gult viser multipath-bidrag, fysisk lydvei/treff og returpuls. Lilla viser den tilsynelatende rettlinjede plasseringen, ikke et faktisk objekt; punktet kan ligge utenfor utsnittet. Fem sekunders avspilling er en pedagogisk nedbremsing, ikke fysisk bølgeutbredelse. Profilen bruker dB relativt til sterkeste kanalbin i gjeldende ping, med gulv ved −60 dB; verdiene er ikke kalibrerte akustiske dB.
+
+Et enkelt utkastpanel endrer bassengmål, sonarposisjon, rekkevidde og maksimalt antall utgående kontaktpunkter. **Apply draft** validerer verdiene samlet; ugyldige verdier beholder siste gyldige simulering. **Reload config** leser konfigurasjonsfilen på nytt, eller eksempelstandardene dersom ingen fil ble oppgitt. Endringer i panelet lagres ikke til fil. Programmet viser ikke et helt 360°-sonarbilde og leser ikke ekte sonardata. README beskriver kontrollene og manuelt bygg.
 
 ## Numerisk kontroll 2026-11-24
 
@@ -69,13 +85,17 @@ Kontrollen gjelder [miljøcommit `9dc0c89`](https://github.com/Sub-Horizon-NTNU/
 
 Gjentatt Setup, bevaring av ikke-administrerte editorfiler, rent oppsett/bygg, 3 av 3 CTest, nye resultatmapper ved gjentatt kjøring, 400-vinklers skanning og arkivering av debugresultater ble kontrollert. GDB fra kommandolinjen stoppet ved `main.cpp` og avsluttet programmet normalt. Det betrodde arbeidsområdet med C++-/CMake-visninger ble observert i VS Code; GUI-snarveier og F5 ble ikke prøvd gjennom hele forløpet. C++-beregningene og CMake-filene er uendret, og den tidligere numeriske kontrollen beholder sitt opprinnelige omfang.
 
+## Kontroll av visualisering 2026-11-24
+
+[Implementasjonscommit `4acdeef`](https://github.com/Sub-Horizon-NTNU/AUV/commit/4acdeeffcec3a9f4ffff08f72faad00c177fa874) bestod 4 av 4 CTest med visualiseringen aktivert og 3 av 3 i et nytt bygg uten visualisering, på samme Windows-verktøyoppsett. Modelltestene dekker blant annet pulsmarkør, transformert tilsynelatende plassering, mellomlagring av ping, ugyldige utkast, vinkelomslag og tomme ekkolister. Bygg-, formatterings- og PowerShell-parsekontroller bestod. En åttebilders OpenGL-kjøring ble gjennomført og skjermbildet visuelt kontrollert; det interaktive vinduet ble også åpnet og observert. Automatiserte tester av mus/tastatur er ikke utført. Beregningskjernen er uendret; dette etablerer ikke fysisk nøyaktighet i et basseng.
+
 ## Begrensninger og videre steg
 
 Modellen omfatter bare tilbakeførte tilbakespredningsveier. Den dekker ikke alle asymmetriske multipath-veier eller rent speilende lukkede returveier. Interferens, diffraksjon, sidelober, detaljert overflateruhet og elektronikk er utelatt. Det beregnes ikke et frekvensavhengig bølgefelt ved 750 kHz.
 
 Ekko som ankommer før 0,75 meter beholdes som geometridata, men undertrykkes i profilen. Dette gjelder også om pulshalen ville passert grensen. Pulsbidrag utenfor maksimal rekkevidde klippes. Skanningen inkluderer ikke bevegelse eller opptakstidsstempler.
 
-Steg 2 er en raylib-applikasjon som visualiserer beregningene. Konfigurasjonspanel og syntetiske IMU-/DVL-data er planlagt videre arbeid. Ingen av disse er implementert i steg 1. En full AUV-modell inngår ikke i dette simulatoromfanget.
+Steg 2 omfatter den enkle visualiseringen og utkastpanelet. Syntetiske IMU-/DVL-data og sensorfusjon er videre arbeid. En full AUV-modell inngår ikke i dette simulatoromfanget.
 
 ## Kilder
 
