@@ -107,7 +107,14 @@ Playback gir Loop (på som standard), visningssyklus 1–30 sekunder, Auto eller
 
 Estimated pool bruker bare kombinerte intensitetsprofiler og opptaksbredder, med et rektangulært basseng og vannrett skann som prior. Den får ikke faktiske bassengmål, posisjon, ekkomerking eller lydveier. Hvite veggseksjoner er kandidater; målte bin filtreres med samme gain/spenn som Raw returns. Resultatet kan være delvis eller falle tilbake til rådata, og sammenhengende speilekko kan fortsatt lure metoden.
 
-Den kontrollerte eksempelvisningen gav tre seksjoner: sideavstand 2,477 m mot 2,5 m faktisk, én ende 4,635 m mot 5 m (36,5 cm avvik), mens fjerde vegg ble utelatt. Implementasjonscommit `0404a97`, kontrollert 2026-11-25 bestod 6/6 CTest i optimalisert build-vscode. Dette er et avgrenset programvareeksempel, ikke generell lokaliseringsnøyaktighet eller bassengvalidering.
+Den historiske eksempelvisningen i 0404a97 gav tre seksjoner: sideavstand 2,477 m mot 2,5 m faktisk, én ende 4,635 m mot 5 m (36,5 cm avvik), mens fjerde vegg ble utelatt. Implementasjonscommit `0404a97`, kontrollert 2026-11-25 bestod 6/6 CTest i optimalisert build-vscode. Dette er et avgrenset programvareeksempel, ikke generell lokaliseringsnøyaktighet eller bassengvalidering.
+
+I gjeldende versjon gir Relaxed/Balanced (standard)/Strict ulike evidensgrenser og maskebredder på mellomlagrede skanninger, uten endring av gain eller fysikk. Balanced gav i sentrert eksempel fire avstander rundt 4,97/4,97/2,47/2,47 m mot 5/5/2,5/2,5 m faktisk; ved XY=(2,1,5) omtrent 7,97/1,97/3,46/1,47 m. Strict utelot den svake fjernveggen. Filteret tåler små hull og adskilte støttesekvenser, men beholder mye multipath på samme avstand og er ikke en generell klassifikator.
+
+Coords sammenligner TX-forskyvning fra bassengsenteret i utledede veggakser nærmest lokale XY-akser. Motstående veggpar kreves; ukjente akser vises som `?`, og sann posisjon projiseres separat. Dette er ikke absolutt romposisjon eller et vedvarende kart. Play route besøker 48 punkter i en ellipse ved fast dybde, hvert 0,5 sekund, som separate 400-vinklers stasjonære skanninger; manuell Move stopper ruten.
+
+[Revisjon 150c7a2](https://github.com/Sub-Horizon-NTNU/AUV/commit/150c7a2) bestod 7/7 CTest i optimalisert build-playback-opt, og et skjermbilde ved 1000×700 ble kontrollert. Avstandene er avgrensede eksempelresultater, ikke generell felt- eller lokaliseringsnøyaktighet.
+
 ## Begrensninger og videre steg
 
 **Align sonar** viser et mottakersentrert topputsnitt med invers full sonarpose, +X opp og +Y venstre, som sonarbildet; **Pool frame** gjenoppretter bassengrammen. 3D/Side avslutter denne justeringen, og 3D forblir et fritt bassengkamera med sonarens akser (X rød, Y grønn, Z blå). Sparsomme bølgefrontpiler viser faktisk utbredelsesretning, cyan før og gult etter refleksjon; pillengden er en visuell markør, ikke energi eller trykk. [Revisjon 238c3c2](https://github.com/Sub-Horizon-NTNU/AUV/commit/238c3c27482d5283f0014f45f5387a9c57f80a01) bestod 5/5 tester og uavhengig review/formatteringskontroll; skjermbilder ble kontrollert, men automatiserte GUI-klikk ble ikke utført.
