@@ -14,15 +14,9 @@ Bassengmål, sonarplassering, orientering og akustiske koeffisienter kan endres 
 
 Bassenget er en rektangulær 3D-boks med homogent vann og konstant lydhastighet. Koordinatsystemet er høyrehendt, med z opp, bunn ved z=0 og vannoverflate ved z=`pool_depth_m`. Sonaren står stille. Den nominelle strålebredden er 2° horisontalt og 25° vertikalt, tilnærmet med et endelig antall vektede stråler.
 
-Ved hvert flatetreff beregnes et tilbakespredt ekko som følger hele lydveien tilbake. Strålen kan fortsette med speilende refleksjon til senere flater. For et treff etter samlet utgående avstand `s` blir:
+API-standardmodusen `return_model=reciprocal` beholder den opprinnelige kompatibilitetsmodellen med automatisk reversert lydvei. Eksempelkonfigurasjonen bruker nå `receiver_paths`: speilende stråler må faktisk treffe en effektiv mottakerkule etter flatetreff og være innenfor mottakerens 2° × 25°-vifte. Bare første kvalifiserte speilende mottak per stråle beholdes. Diffuse bidrag kobles fra trefflaten til mottakersenteret direkte eller via maksimalt én ekstra speilende returflate med bildekildemetoden. Returveien tvinges ikke til å følge utgående vei baklengs.
 
-- samlet lydvei `2s` meter;
-- returtid `2s/c` sekunder, der `c` er lydhastigheten i m/s;
-- vist avstand `s` meter;
-- antall kontaktpunkter langs tur/retur `2k−1`, der `k` er antall utgående treff.
-
-Første utgående treff merkes direkte ekko; senere treff merkes multipath. Merkingen er kjent informasjon fra simulatoren og er ikke en algoritme som klassifiserer ekte sonardata.
-
+For faktisk samlet lydvei L er returtiden L/c og vist avstand L/2. Samlet lengde begrenses til 2 × maksimal rekkevidde, og nøkkelen `max_outward_hits` begrenser i denne modusen alle utgående og returnerende veggkontakter samlet. `receiver_radius_m=0.05` er en ukalibrert effektiv fangståpning, ikke en målt Ping360-dimensjon; den må ligge innenfor bassenget. `return_reflections` tillater 0 eller 1 ekstra diffus-returvegg (standard 1). Speilende timing slutter ved kulens inngang, mens diffuse veier slutter i senteret. Den gamle sammenhengen 2s/c gjelder fortsatt når kompatibilitetsmodusen eksplisitt reverserer en vei med utgående lengde s.
 Ekkostyrken er en relativ energimodell med strålevekt, innfallsvinkel, refleksjons-/tilbakespredningsandeler, geometrisk spredning og absorpsjon. Verdiene er ikke kalibrerte trykkverdier eller Ping360-byteverdier. En vilkårlig referanse på 1 meter begrenser spredningsleddet nær sonaren. Ligning og koeffisientbetydning er beskrevet i README.
 
 ## Resultater og bruk
@@ -89,17 +83,6 @@ Gjentatt Setup, bevaring av ikke-administrerte editorfiler, rent oppsett/bygg, 3
 
 [Implementasjonscommit `4acdeef`](https://github.com/Sub-Horizon-NTNU/AUV/commit/4acdeeffcec3a9f4ffff08f72faad00c177fa874) bestod 4 av 4 CTest med visualiseringen aktivert og 3 av 3 i et nytt bygg uten visualisering, på samme Windows-verktøyoppsett. Modelltestene dekker blant annet pulsmarkør, transformert tilsynelatende plassering, mellomlagring av ping, ugyldige utkast, vinkelomslag og tomme ekkolister. Bygg-, formatterings- og PowerShell-parsekontroller bestod. En åttebilders OpenGL-kjøring ble gjennomført og skjermbildet visuelt kontrollert; det interaktive vinduet ble også åpnet og observert. Automatiserte tester av mus/tastatur er ikke utført. Beregningskjernen er uendret; dette etablerer ikke fysisk nøyaktighet i et basseng.
 
-## Sonarbilde, scattering og grov bølgefront
-
-Visningen sammenligner nå raytracing med et simulert 400-vinklers sonarbilde. Bildet og profilen bruker samme referanse over hele skannet. Kanalene All, Direct, Multipath og Particles kan sammenlignes; klikk velger nærmeste kvalifiserte modellerte ekko. Gain og span endrer bare visningen.
-
-Panelet Scattering gir valg mellom den opprinnelige modellen og en ruhetsavhengig tilnærming. Glatte flater gir primært speilende retur nær rett innfall; ruhet gir et forenklet diffust bidrag. API-standardene beholder legacy uten partikler, mens eksempelkonfigurasjonen bruker 0,15 mm RMS ruhet og 1024 punktspredere. Partiklene er repeterbare, enkeltspredende representasjoner av partikler/bobler, ikke en kalibrert vannmodell. Det koherente energileddet bygger på kvadratet av en tilnærmet amplitudefaktor; mottakerloben og diffus retur er heuristikker. Gyldighetsbegrensninger og ligninger er beskrevet i README.
-
-Bølgefronten følger nå ideelle speilrefleksjoner i hele tidsvinduet med 6144 stråler. Den tidligere begrensningen ved siste lagrede ekkotreff er fjernet. Se avsnittet om forbedret bølgefront og vindusoppsett nedenfor for gjeldende modell og begrensninger.
-
-Implementasjonscommit [cac4c46](https://github.com/Sub-Horizon-NTNU/AUV/commit/cac4c46eaeb3673eb2e3ae03cdbe82ae06a90545) bestod 5/5 tester med visualisering og 3/3 uten. Uavhengig review og CSV-kontroll omfattet 51 799 ekko, derav 955 volumbidrag, og 240 000 bin. Skjermbilder av begge moduser ble kontrollert. Dette er numerisk programvareverifikasjon, ikke bassengvalidering. CSV har nye typefelt og en separat volume_intensity-kanal; detaljer finnes i README.
-
-Faglig grunnlag: [Hansen, UiO 2021, side 3–4](https://www.uio.no/studier/emner/matnat/ifi/IN3015/h24/curriculum/sonar_introduction_2021_compressed.pdf) og [Delft, avsnitt 4.2.3](https://ocw.tudelft.nl/wp-content/uploads/Reader_chapter_4_01.pdf).
 ## Sonarbilde, spredning og forbedret bølgefront
 
 Eksempelkonfigurasjonen aktiverer nå ruhet (0,15 mm RMS, 750 kHz) og 1024 seedede partikkelproksier; uten konfigurasjonsfil beholdes legacy-flater uten partikler. Ruhetsmodellen skiller koherent retur, diffus retur og videreføring med en begrenset relativ energifordeling; partikler gir bare rette enkeltspredte tur/retur-veier, ikke refleksjon fra homogent vann. [Hansen 2021, s. 3–4](https://www.uio.no/studier/emner/matnat/ifi/IN3015/h24/curriculum/sonar_introduction_2021_compressed.pdf) gir bakgrunn; README angir formler, kildebegrensninger og nye CSV-felt. Bildet har kanalene All/Direct/Multipath/Particles; klikk velger nærmeste modellerte ankomst, ikke en entydig fysisk bidragsyter.
@@ -109,13 +92,22 @@ Bølgefronten bruker nå 32 × 192 stråler (6144) med analytisk speiling i rekt
 Det native vindusoppsettet har minstestørrelse 1000 × 700, med Profile/Details/Settings lukket som standard. Musedrag i 3D roterer kameraet, hjulet zoomer og Reset tilbakestiller. Particle markers påvirker bare synlighet; spredningsfysikken endres under Settings. Play 360 scan bruker en separat illustrativ klokke (standard 10 sekunder per runde); manuell vinkel eller bildevalg pauser skanningen. Help/H forklarer direkte ekko, multipath, strålebredde og avstandsringer.
 
 [Revisjon a658584](https://github.com/Sub-Horizon-NTNU/AUV/commit/a658584c17e1a642dc8e0b24b95cdac80ec34cc0) bestod 5/5 CTest, uavhengig review og formatteringskontroll. Vindusbilder fra 1000×700 til 1920×1080 ble kontrollert; full automatisert testing av GUI-inndata er ikke utført. Beregnings-/CSV-kontrollen fra [cac4c46](https://github.com/Sub-Horizon-NTNU/AUV/commit/cac4c46eaeb3673eb2e3ae03cdbe82ae06a90545) omfattet 51 799 ekko, inkludert 955 volumreturer, og 240 000 bin med endelige trekanalssummer, korrekte ID-er, avstander og tider. Dette er programvarekontroll, ikke bassengvalidering.
+## Mottakerruter og flytting av sonar
+
+**All returns** er på som standard og viser samme pings godtatte ruter samtidig, cyan ut og gult tilbake, med ankomstmarkører og antall. Felles mottaksklokke er 2Rmax/c, vist over fem sekunder; valgt rute alene bruker faktisk ut-/totallengde som faseskille. Wavefront er fortsatt et separat ideelt enveisdiagnostikkbilde, ikke energitransporten til mottakeren.
+
+**Move sonar** velger bassengrammens topputsnitt: TX/RX kan dras i XY med forhåndsvisning; slipp beregner én ny 400-vinklers stasjonær skanning. XY avgrenses med mottakeråpningens klaring, mens z, orientering, kanal og hodevinkel beholdes og utkastposisjonen synkroniseres. Escape eller overlegg avbryter forhåndsvisningen; høyde endres i Settings. Hver posisjon normaliserer bildet til sin egen skanntopp, så lysstyrke mellom posisjoner er ikke en absolutt energisammenligning eller dokumentert lokaliseringsnøyaktighet.
+
+CSV beholder tidligere kolonner og legger til returtype, indeks for returstart, separate ut-/returlengder og mottaksvinkler. Energivektene og relativ skalering mellom speilende, diffuse og partikkelkanaler er heuristikker uten bassengkalibrering. [Aalto geometrisk akustikk](https://research.cs.aalto.fi/acoustics/virtual-acoustics/research/room-acoustics-modeling/69-geometrical-acoustics.html) og [COMSOL mottakerkule](https://doc.comsol.com/6.3/doc/com.comsol.help.aco/aco_ug_geometrical_aco.11.13.html) underbygger geometriprinsippene, ikke undervannskalibrering.
+
+Implementasjonscommit `6b26359` bygget uten advarsler med Windows GCC 13.1/CMake 3.30.5 Debug og bestod 5/5 CTest, inkludert 12 numeriske grupper, ti filers formatteringskontroll og uavhengig review. Uavhengig 400-vinklers eksportkontroll omfattet 30 487 ekko (29 512 diffuse, 20 speilende og 955 volumreturer), faktiske lydveilenger, tid/rekkevidde, kontaktgrenser og endepunkter ved mottakeren. Skjermbilder med flyttekontroller ved 1000×700/1920×1080 og 3D/detaljer ble kontrollert; levende museflytting ble ikke testet. Eldre resultater gjelder sine historiske kodeversjoner; dette er fortsatt ikke bassengvalidering.
 ## Begrensninger og videre steg
 
 **Align sonar** viser et mottakersentrert topputsnitt med invers full sonarpose, +X opp og +Y venstre, som sonarbildet; **Pool frame** gjenoppretter bassengrammen. 3D/Side avslutter denne justeringen, og 3D forblir et fritt bassengkamera med sonarens akser (X rød, Y grønn, Z blå). Sparsomme bølgefrontpiler viser faktisk utbredelsesretning, cyan før og gult etter refleksjon; pillengden er en visuell markør, ikke energi eller trykk. [Revisjon 238c3c2](https://github.com/Sub-Horizon-NTNU/AUV/commit/238c3c27482d5283f0014f45f5387a9c57f80a01) bestod 5/5 tester og uavhengig review/formatteringskontroll; skjermbilder ble kontrollert, men automatiserte GUI-klikk ble ikke utført.
 
-Flateekko bruker tilbakeførte lydveier; valgfrie partikkelbidrag bruker rette tur-retur-veier. Den dekker ikke alle asymmetriske multipath-veier eller rent speilende lukkede returveier. Interferens, diffraksjon, sidelober, detaljert overflateruhet og elektronikk er utelatt. Det beregnes ikke et frekvensavhengig bølgefelt ved 750 kHz.
+Mottakermodusen prøver et avgrenset sett faktiske speilende og diffuse returveier; valgfrie partikkelbidrag bruker rette tur-retur-veier. Endelig stråletetthet kan bomme på mottakeren, og høyereordens diffuse kjeder og alle mulige returveier er ikke dekket. Interferens, diffraksjon, sidelober, detaljert overflateruhet og elektronikk er utelatt. Det beregnes ikke et frekvensavhengig bølgefelt ved 750 kHz.
 
-Ekko som ankommer før 0,75 meter beholdes som geometridata, men undertrykkes i profilen. Dette gjelder også om pulshalen ville passert grensen. Pulsbidrag utenfor maksimal rekkevidde klippes. Skanningen inkluderer ikke bevegelse eller opptakstidsstempler.
+Ekko som ankommer før 0,75 meter beholdes som geometridata, men undertrykkes i profilen. Dette gjelder også om pulshalen ville passert grensen. Pulsbidrag utenfor maksimal rekkevidde klippes. Flytting beregner separate stasjonære skanninger; ingen dynamisk bevegelsesmodell eller opptakstidsstempler inngår.
 
 Steg 2 omfatter den enkle visualiseringen og utkastpanelet. Syntetiske IMU-/DVL-data og sensorfusjon er videre arbeid. En full AUV-modell inngår ikke i dette simulatoromfanget.
 
